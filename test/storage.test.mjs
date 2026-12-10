@@ -90,7 +90,7 @@ before(async () => {
   });
   mf = new Miniflare(convertV4MiniflareOptions({ modules: true, script: bundled.outputFiles[0].text,
     compatibilityDate: '2026-06-01', durableObjects: { CORE: { className: 'TestCore', useSQLite: true } },
-    bindings: { PULSE_DEV: '1', TICK_DEDUP_MS: '0' },
+    bindings: { PULSE_DEV: '1', TICK_DEDUP_MS: '0', ADMIN_TOKEN: 'test-admin-token' },
   }));
 });
 after(async () => { await mf?.dispose(); });
@@ -152,4 +152,47 @@ test('storage: production 页面/API/徽章使用每日历史统计且保持响�
     }
     if (path === '/api/brief') assert.equal((await response.json()).checks.length, 29);
   }
+});
+
+test('storage: PULSE_DEV simulate HTTP 端点可立即驱动已跑过检查的故障确认与恢复', async () => {
+  const headers = { authorization: 'Bearer test-admin-token' };
+  const adminPost = async (sub) => {
+    const res = await mf.dispatchFetch('http://localhost/admin/api/' + sub, { method: 'POST', headers });
+    assert.equal(res.status, 200, sub);
+    return res.json();
+  };
+  const snap = async () => (await mf.dispatchFetch('http://localhost/api/status')).json();
+
+  await adminPost('reset');
+  // 暂停除 blogman 外的检查，确保测试纯离线不触发外网探测
+  const list = await adminPost('list');
+  for (const c of list.checks) {
+    if (c.slug !== 'blogman' && c.enabled) await adminPost(`check/${c.slug}/pause`);
+  }
+  // 先模拟 blogman 成功跑过一次，使 last_run = now（正常情况下 3600s 内不到期）
+  await adminPost('check/blogman/simulate/ok');
+  await adminPost('tick');
+  let s = await snap();
+  assert.equal(s.checks.find((c) => c.slug === 'blogman').status, 'up');
+
+  // 第 1 次 simulate/fail + tick：应立即探测并翻 down，但不开事件
+  await adminPost('check/blogman/simulate/fail');
+  await adminPost('tick');
+  s = await snap();
+  assert.equal(s.checks.find((c) => c.slug === 'blogman').status, 'down');
+  assert.equal(s.incidents.filter((i) => i.slug === 'blogman' && !i.ended).length, 0);
+
+  // 第 2 次 simulate/fail + tick：确认故障，开事件
+  await adminPost('check/blogman/simulate/fail');
+  await adminPost('tick');
+  s = await snap();
+  assert.equal(s.incidents.filter((i) => i.slug === 'blogman' && !i.ended).length, 1);
+
+  // simulate/ok + tick：恢复 up 并闭合事件
+  await adminPost('check/blogman/simulate/ok');
+  await adminPost('tick');
+  s = await snap();
+  assert.equal(s.checks.find((c) => c.slug === 'blogman').status, 'up');
+  const inc = s.incidents.find((i) => i.slug === 'blogman');
+  assert.ok(inc && inc.ended > 0);
 });
