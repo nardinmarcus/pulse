@@ -17,7 +17,7 @@
 
 ---
 
-脉搏用自己的方式看护自托管舰队：**checks-as-code**，每分钟从 Cloudflare 边缘发起拨测，配一张凌晨四点也看得清的公开状态页。状态存放在 Durable Object 内置的 SQLite 里——不用 D1、不用 KV、不建任何外部资源。拨测器、存储、调度、页面，一条 `wrangler deploy` 全部交付。
+脉搏用自己的方式看护自托管舰队：**checks-as-code**，每分钟从 Cloudflare 边缘发起拨测，配一张凌晨四点也看得清的公开状态页。状态存放在 Durable Object 内置的 SQLite 里——不用 D1、不用 KV、不建任何外部资源。拨测器、存储、调度、页面，一条 `cf deploy` 全部交付。
 
 调度是自愈的：每轮拨测先补上下一个 60 秒的 DO alarm，心跳链自己养活自己，cron 哑火也不停摆；同时注册的 cron 并行冗余，45 秒去重窗口保证两条通道不打架。
 
@@ -49,8 +49,8 @@ npm run dev        # http://localhost:8791
 改 [`src/checks.js`](src/checks.js)——唯一配置面——然后上线：
 
 ```bash
-npx wrangler deploy                                  # worker + 自定义域 + 触发器
-npx wrangler secret put ADMIN_TOKEN                  # 开启 /admin
+npx cf deploy                                                                   # worker + 自定义域 + 触发器
+npx cf workers secrets update ADMIN_TOKEN --type secret_text --text "<token>"   # 开启 /admin
 ```
 
 可选 secret：`NOTIFY_WEBHOOK_URL`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`、`PUBLIC_URL`。
@@ -69,7 +69,7 @@ npx wrangler secret put ADMIN_TOKEN                  # 开启 /admin
 { slug: 'cron-job', type: 'push', interval: 1800 },  // n8n 定时任务每 30min 打点一次
 ```
 
-停用的检查以 `enabled: 0` 随代码发布——页面灰显、不探测。`wrangler dev` 下有 `PULSE_DEV=1` 专属的调试入口：模拟下一次探测结果、回拨心跳时刻，故障路径可以随时演示、随时测试。
+停用的检查以 `enabled: 0` 随代码发布——页面灰显、不探测。`cf dev` 下有 `PULSE_DEV=1` 专属的调试入口：模拟下一次探测结果、回拨心跳时刻，故障路径可以随时演示、随时测试。
 
 ## API
 
@@ -95,7 +95,7 @@ npx wrangler secret put ADMIN_TOKEN                  # 开启 /admin
 
 ```bash
 npm test          # 35 个单元测试 —— 状态机 / 聚合 / SVG / 通知
-npm run smoke     # 起 wrangler dev，手动驱动 tick，端到端断言 28 项行为
+npm run smoke     # 起 cf dev，手动驱动 tick，端到端断言 28 项行为
 ```
 
 ## 说明

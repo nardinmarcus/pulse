@@ -11,7 +11,7 @@ src/checks.js   检查配置（唯一配置面, checks-as-code）
 src/page.js     SSR 状态页（单渲染函数, 客户端 30s 换 body）
 src/lib/        纯函数: model(状态机) rollup(聚合) svg(心电线/折线/徽章) notify(消息构造)
 test/           node --test 纯函数测试
-scripts/smoke.mjs  wrangler dev 冒烟(启 dev → 断言 → 关)
+scripts/smoke.mjs  cf dev 冒烟(启 dev → 断言 → 关)
 ```
 
 ## 硬约束
@@ -24,4 +24,4 @@ scripts/smoke.mjs  wrangler dev 冒烟(启 dev → 断言 → 关)
 - `.dev.vars` / `.secrets/` 永不入库。
 
 ## 冒烟
-`npm run smoke`：起 wrangler dev（自动选端口 8791）→ `/__scheduled` 手动驱动 tick → 断言页面/API/徽章/push/模拟故障 → 结束杀进程。
+`npm run smoke`：起 cf dev（自动选端口 8791）→ `/__scheduled` 手动驱动 tick → 断言页面/API/徽章/push/模拟故障 → 结束杀进程。

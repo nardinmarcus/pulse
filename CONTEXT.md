@@ -55,7 +55,7 @@ _Avoid_: 告警、报警、push（push 专指心跳）
 
 ## Decisions
 
-- 存储：Durable Object + SQLite（单例 `core`），不用 D1/KV——零外部资源，一条 `wrangler deploy` 即完整交付。
+- 存储：Durable Object + SQLite（单例 `core`），不用 D1/KV——零外部资源，一条 `cf deploy` 即完整交付。
 - 调度：**DO alarm 链为主**（每轮 tick 先补上下一个 60s 闹钟，链式自续、自愈），Cloudflare Cron 同步注册为冗余；双通道以 `TICK_DEDUP_MS`（默认 45s）去重。alarm 链由 tick/页面访问/打点任一入口养活——即使 cron 哑火、久无访问，一次触达即恢复心跳。
 - 配置：checks-as-code，`src/checks.js` 是唯一配置面；改检查 = 改代码重新部署。admin 的 pause/resume 只改本地库，下次部署会被配置覆盖（以防忘改配置）。
 - 页面：SSR 单文档，客户端 30s 整体换 `body`，单一渲染函数服务端复用，无框架无构建产物。
