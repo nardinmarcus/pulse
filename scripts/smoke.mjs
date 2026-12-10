@@ -67,6 +67,10 @@ async function main() {
     ok(snap.checks.every((c) => c.status !== 'new' || c.type === 'push'), '非心跳检查全部已定性');
     ok(snap.checks.find((c) => c.slug === 'n8n-claw')?.status === 'paused', '停用项为 paused');
     ok(snap.checks.find((c) => c.slug === 'cron-heartbeat')?.status === 'new', '心跳未打点前保持 new');
+    // 真实探测里可能存在已知故障中的外部服务（如 newapi/sub2api/proxy），先暂停它们以建立干净基线，
+    // 避免真实外部故障掩盖后续横幅正常态/单服务故障态断言。
+    const preDown = snap.checks.filter((c) => c.status === 'down');
+    for (const c of preDown) await post(`check/${c.slug}/pause`);
     html = await (await fetch(`${BASE}/`)).text();
     ok(html.includes('ALL SYSTEMS OPERATIONAL'), '页面横幅正常态');
 

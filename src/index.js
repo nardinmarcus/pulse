@@ -156,7 +156,7 @@ async function handleAdmin(path, stub, env) {
   // 仅本地（PULSE_DEV=1）暴露：模拟下一次探测结果 / 心跳回拨 / 重置
   if (env.PULSE_DEV === '1') {
     m = /^check\/([a-z0-9-]+)\/simulate\/(ok|fail|clear)$/.exec(sub);
-    if (m) return json(await stub.adminSimulate(m[1], m[2]));
+    if (m) return json(await stub.adminSimulate(m[1], m[2], { forceDue: m[2] !== 'clear' }));
     m = /^check\/([a-z0-9-]+)\/backdate\/(\d+)$/.exec(sub);
     if (m) return json(await stub.adminBackdate(m[1], Number(m[2])));
     if (sub === 'reset') return json(await stub.adminReset());
