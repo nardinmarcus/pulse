@@ -1,4 +1,4 @@
-// 冒烟测试：起 wrangler dev → 手动驱动 cron tick → 断言全套行为 → 收尾杀进程。
+// 冒烟测试：起 cf dev（委托 wrangler dev） → 手动驱动 cron tick → 断言全套行为 → 收尾杀进程。
 // 用法：npm run smoke（需先 npm install；本机出网即可）
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -32,8 +32,8 @@ const status = async () => (await fetch(`${BASE}/api/status`)).json();
 const post = async (sub) => (await fetch(`${BASE}/admin/api/${sub}`, { method: 'POST', headers: H })).json();
 
 async function main() {
-  console.log('▸ 启动 wrangler dev…');
-  const proc = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--test-scheduled'], {
+  console.log('▸ 启动 cf dev…');
+  const proc = spawn('npx', ['cf', 'dev', '--port', String(PORT), '--test-scheduled'], {
     cwd: new URL('..', import.meta.url).pathname,
     stdio: ['ignore', 'pipe', 'pipe'],
   });

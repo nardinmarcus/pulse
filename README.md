@@ -17,7 +17,7 @@
 
 ---
 
-Pulse watches a fleet of self-hosted services the way the fleet deserves: **checks-as-code**, probed every minute from Cloudflare's edge, with a public status page that stays readable at 4am. State lives in a Durable Object's built-in SQLite — no D1, no KV, no external database. One `wrangler deploy` ships the prober, the storage, the scheduler and the page.
+Pulse watches a fleet of self-hosted services the way the fleet deserves: **checks-as-code**, probed every minute from Cloudflare's edge, with a public status page that stays readable at 4am. State lives in a Durable Object's built-in SQLite — no D1, no KV, no external database. One `cf deploy` ships the prober, the storage, the scheduler and the page.
 
 The scheduling is self-healing: each tick arms the next Durable Object alarm 60 seconds out, so the heartbeat chain sustains itself even if cron triggers go silent. A registered cron fires in parallel as redundancy; a 45s dedup window keeps the two lanes honest.
 
@@ -50,8 +50,8 @@ npm run dev        # http://localhost:8791
 Edit [`src/checks.js`](src/checks.js) — the single config surface — then deploy:
 
 ```bash
-npx wrangler deploy                                  # worker + custom domain + triggers
-npx wrangler secret put ADMIN_TOKEN                  # enables /admin
+npx cf deploy                                                                   # worker + custom domain + triggers
+npx cf workers secrets update ADMIN_TOKEN --type secret_text --text "<token>"   # enables /admin
 ```
 
 Optional secrets: `NOTIFY_WEBHOOK_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `PUBLIC_URL`.
@@ -70,7 +70,7 @@ Optional secrets: `NOTIFY_WEBHOOK_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
 { slug: 'cron-job', type: 'push', interval: 1800 },  // n8n pings /push/<token> every 30min
 ```
 
-Disabled checks ship as `enabled: 0` — shown grey on the page, probed never. `wrangler dev` helpers (gated by `PULSE_DEV=1`): simulate the next probe result or backdate a heartbeat, so failure paths are demoable and testable.
+Disabled checks ship as `enabled: 0` — shown grey on the page, probed never. `cf dev` helpers (gated by `PULSE_DEV=1`): simulate the next probe result or backdate a heartbeat, so failure paths are demoable and testable.
 
 ## API
 
@@ -97,7 +97,7 @@ Single-writer Durable Object (`PulseCore`) owns schema, config sync, probing, th
 
 ```bash
 npm test          # 35 unit tests — state machine, rollups, svg, notifications
-npm run smoke     # boots wrangler dev, drives ticks, asserts 28 behaviours end-to-end
+npm run smoke     # boots cf dev, drives ticks, asserts 28 behaviours end-to-end
 ```
 
 ## Notes

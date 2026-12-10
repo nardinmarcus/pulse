@@ -177,7 +177,7 @@ function adminOffHtml() {
   return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>脉搏 · admin</title>
 <body style="font-family:ui-monospace,monospace;max-width:560px;margin:80px auto;padding:0 20px;color:#555">
 <p>admin 未开启。设置环境变量 <code>ADMIN_TOKEN</code> 后可用：</p>
-<pre>echo "你的token" | npx wrangler secret put ADMIN_TOKEN</pre>
+<pre>npx cf workers secrets update ADMIN_TOKEN --type secret_text --text "你的token"</pre>
 </body>`;
 }
 

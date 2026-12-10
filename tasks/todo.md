@@ -17,7 +17,7 @@
 - [x] 2.3 小时桶 ON CONFLICT 聚合 + 48h/365d/180d 保留期清理
 - [x] 2.4 Worker 路由：SSR 页 · /api/status · /health · 徽章×2 · /push/<token> · /admin（token 鉴权）
 - [x] 2.5 dev 调试面（PULSE_DEV=1）：模拟探测结果 / 心跳回拨 / 重置
-- [x] 2.6 smoke 28 项端到端断言全绿（wrangler dev + /__scheduled 手动驱动）
+- [x] 2.6 smoke 28 项端到端断言全绿（cf dev + /__scheduled 手动驱动）
 
 ## 记录（Phase 2 教训）
 
@@ -34,7 +34,7 @@
 
 ## Phase 4 · 上线（2026-09-04 凌晨）
 
-- [x] 4.1 `wrangler deploy` 一次通过：pulse.namooca.com（custom domain）+ cron 注册
+- [x] 4.1 `cf deploy` 一次通过：pulse.namooca.com（custom domain）+ cron 注册
 - [x] 4.2 ADMIN_TOKEN secret 已设（token 在 .secrets/admin-token.txt，已 gitignore）
 - [x] 4.3 **cron 触发器注册但哑火**（tail 2.5 分钟零 scheduled 事件）→ 改造为 **DO alarm 链自愈调度**：
       每轮 tick 先补下一个 60s 闹钟；tick/页面访问/打点任一入口都会养活链路；
@@ -79,7 +79,7 @@
 - [x] 测试与部署：40/40，部署版本 155a2ccc-8f5f-479a-9ef1-c78696893347。
 - [ ] 生产恢复验收 → BLOCKED: /api/status HTTP 500 与 Data Studio 同时报 Exceeded allowed rows read in Durable Objects free tier；需额度重置或用户确认升级。独立测试代理完成RED，但独立终审因代理额度不可用未完成；已人工检查diff。
 
-验证：真实 workerd 回归 RED→GREEN；清理样本读取 2881→2 行，同日/重建实例/tick 后历史读取 0 行。`npm test` 40/40；`wrangler deploy --dry-run` 通过。部署前检查仅涉及本次额度修复5个文件。
+验证：真实 workerd 回归 RED→GREEN；清理样本读取 2881→2 行，同日/重建实例/tick 后历史读取 0 行。`npm test` 40/40；`cf deploy --dry-run` 通过。部署前检查仅涉及本次额度修复5个文件。
 
 生产状态（2026-09-07）：代码提交 bcbec36 已推送 origin/main；未升级套餐。当前免费额度已耗尽，按平台每日00:00 UTC规则下一次重置为北京时间2026-09-08 08:00。线上索引、间隔、每日统计及探测自续仍需恢复后核验，不能把部署成功当作服务已恢复。
 
