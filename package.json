@@ -5,13 +5,15 @@
   "type": "module",
   "description": "脉搏 · Pulse — edge-native status page for the namooca fleet",
   "scripts": {
-    "dev": "wrangler dev --port 8791",
-    "deploy": "wrangler deploy",
+    "dev": "cf dev --port 8791",
+    "build": "cf build",
+    "deploy": "cf deploy",
     "test": "node --test test/*.test.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
-    "wrangler": "^4.128.0"
+    "cf": "^1.0.0",
+    "wrangler": "^4.173.0"
   },
   "engines": {
     "node": ">=20"
