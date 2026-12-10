@@ -368,11 +368,14 @@ export class PulseCore extends DurableObject {
     return { ok: !!r.ok, ms: r.ms, code: r.code, err: r.err };
   }
 
-  /** dev 模拟下一次探测结果（PULSE_DEV=1 才暴露）。 */
-  async adminSimulate(slug, result) {
+  /** dev 模拟下一次探测结果（PULSE_DEV=1 才暴露）。forceDue=true 时清零 last_run 使下次 tick 立即生效。 */
+  async adminSimulate(slug, result, { forceDue = false } = {}) {
     this._force = this._force || new Map();
     if (result === 'clear') this._force.delete(slug);
-    else this._force.set(slug, result === 'fail' ? 'fail' : 'ok');
+    else {
+      this._force.set(slug, result === 'fail' ? 'fail' : 'ok');
+      if (forceDue) this.sql().exec('UPDATE state SET last_run=0 WHERE slug=?', slug);
+    }
     return { ok: true, pending: [...this._force.entries()] };
   }
 
@@ -390,6 +393,7 @@ export class PulseCore extends DurableObject {
       this.sql().exec(`DELETE FROM ${t}`);
     }
     this._snapshot = null;
+    this._force = null;
     this.syncChecks();
     return { ok: true };
   }
