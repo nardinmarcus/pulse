@@ -26,6 +26,7 @@ export const CHECKS = [
     slug: 'quickshare', name: 'QuickShare', grp: 'Content', platform: 'vercel',
     type: 'http', target: 'https://quickshare.namooca.com',
     method: 'HEAD', interval: 3600,
+    enabled: 0, // 停止拨测：HEAD 首页会查库，每小时唤醒一次 Neon
     note: '文件分享 · Vercel',
   },
   {
